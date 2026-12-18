@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Para Lucía · Un regalo te espera</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Un regalo te espera. Abrilo cuando estés lista.">
+<meta name="theme-color" content="#24474c">
+<!-- Vista previa al compartir por WhatsApp (no revela el regalo) -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Para Lucía · Un regalo te espera">
+<meta property="og:description" content="Abrilo cuando estés lista.">
+<meta property="og:image" content="https://cardo88.github.io/feliz-cumple-lu/assets/og-preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Oswald:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --teal:#2f5c62; --teal-dk:#1f3f44; --teal-xdk:#16302f;
+    --gold:#e2be6e; --gold-dk:#b8913f; --gold-lt:#f3dca3;
+    --cream:#f6ecd6; --paper:#efe2c2; --ink:#24343a;
+    --serif:"Cormorant Garamond", Georgia, serif;
+    --sans:"Oswald", "Helvetica Neue", Arial, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{background:var(--teal-xdk)}
+  body{
+    min-height:100%;
+    font-family:var(--serif); color:var(--cream);
+    background:radial-gradient(140% 900px at 50% 0%, var(--teal) 0%, var(--teal-dk) 55%, var(--teal-xdk) 100%) no-repeat, var(--teal-xdk);
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  body.locked{overflow:hidden}
+  #confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+  /* ---------- Intro ---------- */
+  #intro{
+    position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:2.2rem;padding:2rem;text-align:center;
+    background:radial-gradient(120% 80% at 50% 0%, var(--teal) 0%, var(--teal-dk) 55%, var(--teal-xdk) 100%);transition:opacity .9s ease, visibility .9s;
+  }
+  #intro.gone{opacity:0;visibility:hidden;transition:opacity .5s ease, visibility .5s}
+  .eyebrow{font-family:var(--sans);font-weight:300;letter-spacing:.35em;text-transform:uppercase;color:var(--gold);font-size:.85rem}
+  .intro-title{font-size:clamp(2.4rem,9vw,3.6rem);font-weight:600;line-height:1.05}
+  .hint{font-family:var(--sans);font-weight:300;letter-spacing:.2em;text-transform:uppercase;font-size:.75rem;color:var(--gold-lt);opacity:.8;animation:pulse 2.2s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.35}}
+
+  .gift{position:relative;width:180px;height:190px;cursor:pointer;border:0;background:none;
+        animation:wiggle 3.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+  .gift:focus-visible{outline:2px dashed var(--gold);outline-offset:14px;border-radius:8px}
+  @keyframes wiggle{0%,70%,100%{transform:rotate(0)}74%{transform:rotate(-5deg)}78%{transform:rotate(5deg)}82%{transform:rotate(-3deg)}86%{transform:rotate(2deg)}}
+  .box{position:absolute;bottom:0;left:15px;width:150px;height:120px;border-radius:6px;
+       background:linear-gradient(160deg,var(--cream),var(--paper));box-shadow:0 18px 40px rgba(0,0,0,.35)}
+  .box::after,.lid::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:26px;transform:translateX(-50%);
+       background:linear-gradient(90deg,var(--gold-dk),var(--gold) 40%,var(--gold-lt) 55%,var(--gold-dk))}
+  .lid{position:absolute;bottom:112px;left:3px;width:174px;height:42px;border-radius:6px;
+       background:linear-gradient(160deg,#fbf3df,#e6d3a8);box-shadow:0 6px 12px rgba(0,0,0,.2);
+       transform-origin:20% 100%;transition:transform .8s cubic-bezier(.3,1.6,.5,1)}
+  .bow{position:absolute;bottom:150px;left:50%;width:0;height:0}
+  .bow span{position:absolute;bottom:0;width:52px;height:38px;border:9px solid var(--gold);border-radius:50% 50% 50% 50%/60% 60% 40% 40%}
+  .bow span:nth-child(1){right:2px;transform:rotate(-18deg)}
+  .bow span:nth-child(2){left:2px;transform:rotate(18deg)}
+  .bow i{position:absolute;bottom:-4px;left:-13px;width:26px;height:22px;border-radius:50%;background:var(--gold)}
+  .gift.open{animation:none}
+  .gift.open .lid,.gift.open .bow{transform:translate(-40px,-140px) rotate(-35deg);opacity:0;transition:transform .9s cubic-bezier(.2,.8,.3,1), opacity .9s .3s}
+  .bow{transition:transform .9s cubic-bezier(.2,.8,.3,1), opacity .9s .3s;transform-origin:center}
+
+
+  /* ---------- Pregunta ---------- */
+  #gate{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;
+        gap:1.6rem;padding:2rem;text-align:center;
+        background:radial-gradient(120% 80% at 50% 0%, var(--teal) 0%, var(--teal-dk) 55%, var(--teal-xdk) 100%);
+        transition:opacity .5s ease, visibility .5s}
+  #gate.gone{opacity:0;visibility:hidden}
+  #gate form{width:100%;max-width:340px;display:grid;gap:.9rem}
+  #gate input{width:100%;font-family:var(--serif);font-size:1.5rem;text-align:center;color:var(--cream);
+        background:rgba(255,255,255,.05);border:1px solid rgba(226,190,110,.5);border-radius:6px;padding:.8rem 1rem;outline:none}
+  #gate input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(226,190,110,.18)}
+  #gate button{border:0;cursor:pointer}
+  #gate button[disabled]{opacity:.6;cursor:wait}
+  #gate .msg{min-height:1.6rem;font-style:italic;font-size:1.15rem;color:var(--gold-lt)}
+  .shake{animation:shake .45s ease}
+  @keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+  #intro.wait{visibility:hidden}
+
+  /* ---------- Contenido ---------- */
+  main{max-width:720px;margin:0 auto;padding:4.5rem 1.4rem 3rem;opacity:0;visibility:hidden}
+  main.show{opacity:1;visibility:visible;transition:opacity .8s ease .55s}
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .9s ease, transform .9s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  header.hero{text-align:center;margin-bottom:3rem}
+  .hero h1{font-size:clamp(2.8rem,11vw,4.6rem);font-weight:600;line-height:1;margin:.8rem 0 .2rem}
+  .hero h1 em{display:block;font-style:italic;color:var(--gold)}
+  .divider{display:flex;align-items:center;gap:.8rem;justify-content:center;margin:1.6rem auto 0;color:var(--gold)}
+  .divider::before,.divider::after{content:"";height:1px;width:70px;background:linear-gradient(90deg,transparent,var(--gold))}
+  .divider::after{transform:scaleX(-1)}
+
+  .letter{
+    background:linear-gradient(170deg,var(--cream),var(--paper));color:var(--ink);
+    border-radius:4px;padding:2.2rem 1.8rem;box-shadow:0 20px 50px rgba(0,0,0,.35);
+    position:relative;font-size:1.32rem;line-height:1.55;margin-bottom:3.5rem
+  }
+  .letter::before{content:"";position:absolute;inset:10px;border:1.5px dashed rgba(47,92,98,.45);border-radius:2px;pointer-events:none}
+  .letter p+p{margin-top:1rem}
+  .letter .sign{margin-top:1.6rem;text-align:right;font-style:italic;font-size:1.5rem;color:var(--teal)}
+
+  h2{font-family:var(--sans);font-weight:400;letter-spacing:.3em;text-transform:uppercase;font-size:.95rem;color:var(--gold);text-align:center;margin-bottom:1.4rem}
+
+  .card-wrap{perspective:1000px;margin-bottom:1rem}
+  .card{position:relative;border-radius:10px;overflow:hidden;box-shadow:0 25px 60px rgba(0,0,0,.45);transition:transform .25s ease;transform-style:preserve-3d}
+  .card img{display:block;width:100%;height:auto}
+  .card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,240,200,.45) 48%,transparent 62%);
+               transform:translateX(-120%);animation:shine 4.5s ease-in-out 1.5s infinite}
+  @keyframes shine{0%{transform:translateX(-120%)}35%,100%{transform:translateX(120%)}}
+  .caption{text-align:center;font-style:italic;font-size:1.05rem;color:var(--gold-lt);opacity:.85;margin-bottom:3.5rem}
+
+  .package{text-align:center;margin-bottom:2rem}
+  .package .name{font-size:clamp(2rem,8vw,2.8rem);font-weight:600;line-height:1.1}
+  .package .meta{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-top:1rem}
+  .chip{font-family:var(--sans);font-weight:300;letter-spacing:.12em;text-transform:uppercase;font-size:.78rem;
+        border:1px solid rgba(226,190,110,.55);color:var(--gold-lt);padding:.45rem .85rem;border-radius:999px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:3rem}
+  .item{background:rgba(255,255,255,.04);border:1px solid rgba(226,190,110,.22);border-radius:8px;padding:1.3rem 1.2rem;display:flex;gap:1rem;align-items:flex-start}
+  .item svg{flex:0 0 34px;width:34px;height:34px;stroke:var(--gold);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+  .item h3{font-size:1.3rem;font-weight:600;line-height:1.15}
+  .item p{font-size:1.05rem;opacity:.8;line-height:1.35;margin-top:.2rem}
+
+  .kit{text-align:center;margin-bottom:3.5rem;font-size:1.2rem;line-height:1.6}
+  .kit strong{color:var(--gold);font-weight:600}
+
+  .steps{list-style:none;counter-reset:s;margin-bottom:2rem}
+  .steps li{counter-increment:s;display:flex;gap:1rem;align-items:flex-start;padding:1rem 0;border-bottom:1px solid rgba(226,190,110,.15);font-size:1.2rem;line-height:1.4}
+  .steps li::before{content:counter(s);flex:0 0 2.1rem;height:2.1rem;border-radius:50%;border:1px solid var(--gold);color:var(--gold);
+                    font-family:var(--sans);font-size:.95rem;display:grid;place-items:center;margin-top:.1rem}
+  .steps small{display:block;opacity:.7;font-size:1rem}
+
+  .actions{display:grid;gap:.8rem;margin:2rem 0 3.5rem}
+  .btn{display:flex;align-items:center;justify-content:center;gap:.6rem;text-decoration:none;
+       font-family:var(--sans);font-weight:400;letter-spacing:.14em;text-transform:uppercase;font-size:.9rem;
+       padding:1.05rem 1.2rem;border-radius:6px;transition:transform .15s ease, box-shadow .15s ease}
+  .btn:active{transform:scale(.98)}
+  .btn svg{width:20px;height:20px}
+  .btn.primary{background:linear-gradient(135deg,var(--gold-lt),var(--gold) 50%,var(--gold-dk));color:var(--teal-xdk);box-shadow:0 10px 25px rgba(0,0,0,.3)}
+  .btn.primary svg{fill:var(--teal-xdk)}
+  .btn.ghost{border:1px solid rgba(226,190,110,.6);color:var(--gold-lt)}
+  .btn.ghost svg{stroke:var(--gold-lt);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+  footer{text-align:center;padding:1rem 0 2rem}
+  footer .love{font-style:italic;font-size:1.6rem;color:var(--gold)}
+  footer .fine{margin-top:1.5rem;font-family:var(--sans);font-weight:300;font-size:.72rem;letter-spacing:.08em;opacity:.5;line-height:1.6}
+  footer a{color:inherit}
+
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+  }
+</style>
+</head>
+<body class="locked">
+<canvas id="confetti" aria-hidden="true"></canvas>
+
+<!-- ========== Pregunta de acceso ========== -->
+<section id="gate" aria-label="Pregunta antes de abrir el regalo">
+  <div>
+    <div class="eyebrow">Para Lucía</div>
+    <div class="intro-title">Antes de abrirlo,<br>una pregunta</div>
+  </div>
+  <form id="gate-form" autocomplete="off">
+    <label for="answer" style="font-size:1.35rem">¿Cómo se llama tu gato?</label>
+    <input id="answer" name="answer" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+    <button class="btn primary" type="submit" id="gate-btn">Abrir</button>
+    <div class="msg" id="gate-msg" role="status"></div>
+  </form>
+</section>
+
+<!-- ========== Pantalla de entrada ========== -->
+<section id="intro" class="wait" aria-label="Regalo sin abrir">
+  <div>
+    <div class="eyebrow">Para Lucía</div>
+    <div class="intro-title">Algo especial<br>te espera</div>
+  </div>
+  <button class="gift" id="gift" aria-label="Abrir el regalo">
+    <div class="box"></div>
+    <div class="lid"></div>
+    <div class="bow"><span></span><span></span><i></i></div>
+  </button>
+  <div class="hint">Tocá el regalo</div>
+</section>
+
+<!-- ========== Contenido revelado ========== -->
+<main id="content" aria-live="polite"></main>
+
+<script src="app.js"></script>
+</body>
+</html>
