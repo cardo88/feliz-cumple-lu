@@ -15,48 +15,6 @@
     return out;
   }
 
-  // ---------- Avisos (ntfy.sh) ----------
-  // Sin datos personales ni lo que se escribe en la respuesta.
-  // Modo silencio: abrir una vez con #<clave>; queda guardado en ese navegador. Solo se publica el SHA-256 de la clave.
-  var NTFY = 'https://ntfy.sh/regalo-g12yb4r2jk1izc51tnrp';
-  var MUTE_HASH = '5daec4d08e3b4728515f4fe42478f67c7ee2b173ee5cd74ef190a28b253faad9';
-  var MUTE_KEY = 'regalo-silencio';
-  var silent = false;
-  try { silent = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) {}
-  var muteReady = (function () {
-    var h = location.hash.slice(1);
-    if (!h || silent || !window.crypto || !crypto.subtle) return Promise.resolve();
-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(h)).then(function (d) {
-      var hex = Array.prototype.map.call(new Uint8Array(d), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
-      if (hex === MUTE_HASH) {
-        silent = true;
-        try { localStorage.setItem(MUTE_KEY, '1'); } catch (e) {}
-        history.replaceState(null, '', location.pathname + location.search);
-      }
-    }).catch(function () {});
-  })();
-  function device() {
-    var ua = navigator.userAgent, os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android'
-      : /Mac OS X/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : 'Otro';
-    var br = /Edg\//.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox'
-      : /Safari\//.test(ua) ? 'Safari' : 'navegador';
-    if (/WhatsApp|FBAN|FBAV|Instagram/.test(ua)) br = 'navegador de una app';
-    return os + ' · ' + br;
-  }
-  var sent = {};
-  function notify(key, title, tag, once) {
-    if (silent || (once && sent[key])) return;
-    sent[key] = true;
-    var hora = new Date().toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit', hour12: false });
-    var url = NTFY + '?title=' + encodeURIComponent(title) + '&tags=' + tag;
-    var body = device() + ' · ' + hora;
-    // sendBeacon: POST text/plain sin depender de CORS y sobrevive al cierre de la pestaña. Fallback: fetch no-cors.
-    var ok = false;
-    try { ok = !!(navigator.sendBeacon && navigator.sendBeacon(url, body)); } catch (e) {}
-    if (!ok) { try { fetch(url, { method: 'POST', body: body, mode: 'no-cors', keepalive: true }).catch(function () {}); } catch (e) {} }
-  }
-  muteReady.then(function () { notify('visit', 'Regalo: abrió el link', 'eyes', true); });
-
   // ---------- Descifrado (PBKDF2-SHA256 + AES-256-GCM) ----------
   var payloadP = fetch('assets/regalo.enc.json', { cache: 'no-store' }).then(function (r) { return r.json(); });
 
@@ -91,7 +49,6 @@
     btn.disabled = true; btn.textContent = 'Abriendo...'; msg.textContent = '';
     decrypt(input.value).then(function (data) {
       mount(data);
-      notify('ok', 'Regalo: respuesta correcta' + (tries ? ' (tras ' + tries + ' intento' + (tries > 1 ? 's' : '') + ' fallido' + (tries > 1 ? 's' : '') + ')' : ''), 'key', true);
       input.blur();
       $('gate').classList.add('gone');
       $('intro').classList.remove('wait');
@@ -151,7 +108,6 @@
   var gift = $('gift'), opened = false;
   gift.addEventListener('click', function () {
     if (opened) return; opened = true;
-    notify('gift', 'Regalo: abrió la caja', 'gift', true);
     gift.classList.add('open');
     if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
     var b = gift.getBoundingClientRect();
