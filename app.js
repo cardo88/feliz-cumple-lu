@@ -49,7 +49,11 @@
     sent[key] = true;
     var hora = new Date().toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit', hour12: false });
     var url = NTFY + '?title=' + encodeURIComponent(title) + '&tags=' + tag;
-    try { fetch(url, { method: 'POST', body: device() + ' · ' + hora, keepalive: true, mode: 'cors' }).catch(function () {}); } catch (e) {}
+    var body = device() + ' · ' + hora;
+    // sendBeacon: POST text/plain sin depender de CORS y sobrevive al cierre de la pestaña. Fallback: fetch no-cors.
+    var ok = false;
+    try { ok = !!(navigator.sendBeacon && navigator.sendBeacon(url, body)); } catch (e) {}
+    if (!ok) { try { fetch(url, { method: 'POST', body: body, mode: 'no-cors', keepalive: true }).catch(function () {}); } catch (e) {} }
   }
   muteReady.then(function () { notify('visit', 'Regalo: abrió el link', 'eyes', true); });
 
