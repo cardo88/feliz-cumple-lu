@@ -15,6 +15,28 @@
     return out;
   }
 
+  // ---------- Avisos (ntfy.sh) ----------
+  // Sin datos personales ni lo que se escribe en la respuesta. Desactivar con #silencio en la URL.
+  var NTFY = 'https://ntfy.sh/regalo-g12yb4r2jk1izc51tnrp';
+  var silent = location.hash === '#silencio';
+  function device() {
+    var ua = navigator.userAgent, os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android'
+      : /Mac OS X/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : 'Otro';
+    var br = /Edg\//.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /FxiOS|Firefox\//.test(ua) ? 'Firefox'
+      : /Safari\//.test(ua) ? 'Safari' : 'navegador';
+    if (/WhatsApp|FBAN|FBAV|Instagram/.test(ua)) br = 'navegador de una app';
+    return os + ' · ' + br;
+  }
+  var sent = {};
+  function notify(key, title, tag, once) {
+    if (silent || (once && sent[key])) return;
+    sent[key] = true;
+    var hora = new Date().toLocaleTimeString('es-UY', { hour: '2-digit', minute: '2-digit', hour12: false });
+    var url = NTFY + '?title=' + encodeURIComponent(title) + '&tags=' + tag;
+    try { fetch(url, { method: 'POST', body: device() + ' · ' + hora, keepalive: true, mode: 'cors' }).catch(function () {}); } catch (e) {}
+  }
+  notify('visit', 'Regalo: abrió el link', 'eyes', true);
+
   // ---------- Descifrado (PBKDF2-SHA256 + AES-256-GCM) ----------
   var payloadP = fetch('assets/regalo.enc.json', { cache: 'no-store' }).then(function (r) { return r.json(); });
 
@@ -49,6 +71,7 @@
     btn.disabled = true; btn.textContent = 'Abriendo...'; msg.textContent = '';
     decrypt(input.value).then(function (data) {
       mount(data);
+      notify('ok', 'Regalo: respuesta correcta' + (tries ? ' (tras ' + tries + ' intento' + (tries > 1 ? 's' : '') + ' fallido' + (tries > 1 ? 's' : '') + ')' : ''), 'key', true);
       input.blur();
       $('gate').classList.add('gone');
       $('intro').classList.remove('wait');
@@ -108,6 +131,7 @@
   var gift = $('gift'), opened = false;
   gift.addEventListener('click', function () {
     if (opened) return; opened = true;
+    notify('gift', 'Regalo: abrió la caja', 'gift', true);
     gift.classList.add('open');
     if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
     var b = gift.getBoundingClientRect();

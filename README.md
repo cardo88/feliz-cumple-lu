@@ -20,6 +20,12 @@ encrypt.py                Script de cifrado (no contiene la respuesta)
 
 El nivel de protección depende de la respuesta. Evita la exposición casual, no un ataque dirigido.
 
+## Avisos
+
+`app.js` envía tres avisos a ntfy.sh (tema definido en `NTFY`): link abierto, respuesta correcta (con cantidad de intentos fallidos) y caja abierta. Incluyen solo dispositivo, navegador y hora. No envían lo que se escribe en la respuesta.
+
+Para probar sin generar avisos: agregar `#silencio` a la URL.
+
 ## Regenerar
 
 ```bash
