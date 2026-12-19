@@ -16,9 +16,25 @@
   }
 
   // ---------- Avisos (ntfy.sh) ----------
-  // Sin datos personales ni lo que se escribe en la respuesta. Desactivar con #silencio en la URL.
+  // Sin datos personales ni lo que se escribe en la respuesta.
+  // Modo silencio: abrir una vez con #<clave>; queda guardado en ese navegador. Solo se publica el SHA-256 de la clave.
   var NTFY = 'https://ntfy.sh/regalo-g12yb4r2jk1izc51tnrp';
-  var silent = location.hash === '#silencio';
+  var MUTE_HASH = '5daec4d08e3b4728515f4fe42478f67c7ee2b173ee5cd74ef190a28b253faad9';
+  var MUTE_KEY = 'regalo-silencio';
+  var silent = false;
+  try { silent = localStorage.getItem(MUTE_KEY) === '1'; } catch (e) {}
+  var muteReady = (function () {
+    var h = location.hash.slice(1);
+    if (!h || silent || !window.crypto || !crypto.subtle) return Promise.resolve();
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(h)).then(function (d) {
+      var hex = Array.prototype.map.call(new Uint8Array(d), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      if (hex === MUTE_HASH) {
+        silent = true;
+        try { localStorage.setItem(MUTE_KEY, '1'); } catch (e) {}
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+    }).catch(function () {});
+  })();
   function device() {
     var ua = navigator.userAgent, os = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android'
       : /Mac OS X/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : 'Otro';
@@ -35,7 +51,7 @@
     var url = NTFY + '?title=' + encodeURIComponent(title) + '&tags=' + tag;
     try { fetch(url, { method: 'POST', body: device() + ' · ' + hora, keepalive: true, mode: 'cors' }).catch(function () {}); } catch (e) {}
   }
-  notify('visit', 'Regalo: abrió el link', 'eyes', true);
+  muteReady.then(function () { notify('visit', 'Regalo: abrió el link', 'eyes', true); });
 
   // ---------- Descifrado (PBKDF2-SHA256 + AES-256-GCM) ----------
   var payloadP = fetch('assets/regalo.enc.json', { cache: 'no-store' }).then(function (r) { return r.json(); });
